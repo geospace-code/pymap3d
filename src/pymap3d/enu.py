@@ -4,6 +4,11 @@ from __future__ import annotations
 
 from math import tau
 
+try:
+    import numpy as np
+except ImportError:
+    np = None
+
 from ._typing import FloatLike
 
 from .ecef import ecef2geodetic, enu2ecef, geodetic2ecef, uvw2enu
@@ -51,20 +56,13 @@ def enu2aer(e: FloatLike, n: FloatLike, u: FloatLike, deg: bool = True) -> tuple
 
     # 1 millimeter precision for singularity stability
 
-    def _zero_trim_numpy(x, y, z) -> tuple:
-        x[abs(x) < 1e-3] = 0.0
-        y[abs(y) < 1e-3] = 0.0
-        z[abs(z) < 1e-3] = 0.0
-        return x, y, z
+    def _zero_trim(value):
+        if np is not None and isinstance(value, np.ndarray):
+            return np.where(abs(value) < 1e-3, 0, value)
+        value = float(value)
+        return 0.0 if abs(value) < 1e-3 else value
 
-    def _zero_trim_scalar(*values: float, threshold: float = 1e-3) -> tuple[float, ...]:
-        """Trim small values (|x| < threshold) to zero."""
-        return tuple(0.0 if abs(v) < threshold else float(v) for v in values)
-
-    try:
-        e, n, u = _zero_trim_numpy(e, n, u)
-    except TypeError:
-        e, n, u = _zero_trim_scalar(float(e), float(n), float(u))
+    e, n, u = _zero_trim(e), _zero_trim(n), _zero_trim(u)
 
     r = hypot(e, n)
     slantRange = hypot(r, u)
