@@ -4,6 +4,8 @@ import pymap3d.los as los
 import pytest
 from pytest import approx
 
+from pymap3d.ellipsoid import Ellipsoid
+
 lla0 = (42, -82, 200)
 
 
@@ -53,3 +55,13 @@ def test_array_los():
     )
 
     assert np.column_stack((lat, lon, sr)) == approx(truth, nan_ok=True)
+
+
+@pytest.mark.parametrize("model", ["mars", "moon"])
+def test_nadir_uses_observer_ellipsoid(model):
+    ellipsoid = Ellipsoid.from_name(model)
+    observer = (23.0, 48.0, 100_000.0)
+
+    result = los.lookAtSpheroid(*observer, az=0, tilt=0, ell=ellipsoid)
+
+    assert result == approx(observer)
