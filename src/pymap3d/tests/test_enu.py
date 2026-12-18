@@ -81,3 +81,28 @@ def test_enu_ecef(enu, lla, xyz):
     assert e == approx(enu[0])
     assert n == approx(enu[1])
     assert u == approx(enu[2])
+
+
+@pytest.mark.parametrize("writeable", [True, False])
+def test_enu2aer_preserves_views(writeable):
+    np = pytest.importorskip("numpy")
+    enu = np.array([[0.0004, 0.003, -0.0005], [0.001, -0.0003, 0.0]])
+    original = enu.copy()
+    enu.flags.writeable = writeable
+
+    az, el, distance = pm.enu2aer(*enu.T)
+
+    np.testing.assert_array_equal(enu, original)
+    np.testing.assert_allclose(az, [0, 90])
+    np.testing.assert_allclose(el, [0, 0])
+    np.testing.assert_allclose(distance, [0.003, 0.001])
+
+
+def test_enu2aer_mixed_inputs():
+    np = pytest.importorskip("numpy")
+    east = np.array([0.0001, 1.0])
+    az, el, distance = pm.enu2aer(east, 1.0, 0.0)
+    np.testing.assert_array_equal(east, [0.0001, 1.0])
+    np.testing.assert_allclose(az, [0, 45])
+    np.testing.assert_allclose(el, [0, 0])
+    np.testing.assert_allclose(distance, [1, np.sqrt(2)])
