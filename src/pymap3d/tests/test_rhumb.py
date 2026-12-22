@@ -133,3 +133,21 @@ def test_meanm(lat, lon):
     alat = np.array(lat)
     alon = np.array(lon)
     assert lox.meanm(alat, alon) == approx([47.26967, 18.460557])
+
+
+@pytest.mark.parametrize(
+    "lat1,lon1,lat2,lon2,arclen,az",
+    [
+        (10, 179, 11, -179, 245287.926, 63.19571604),
+        (10, -179, 11, 179, 245287.926, 360 - 63.19571604),
+        (10, 350, 11, 5, 1645713.299, 86.14614803),
+        (0, 179, 0, -179, 222638.98, 90),
+        (0, -179, 0, 179, 222638.98, 270),
+    ],
+)
+def test_loxodrome_inverse_antimeridian(lat1, lon1, lat2, lon2, arclen, az):
+    """the shorter way around must be used, whatever the longitude convention"""
+    rhdist, rhaz = lox.loxodrome_inverse(lat1, lon1, lat2, lon2)
+
+    assert rhdist == approx(arclen)
+    assert rhaz == approx(az)
