@@ -22,7 +22,7 @@ from .latitude import (
     geodetic2rectifying,
     rectifying2geodetic,
 )
-from .mathfun import atan2, cos, degrees, radians, sign, tan
+from .mathfun import atan2, cos, degrees, radians, sign, sin, tan
 from .utils import cart2sph, sph2cart
 
 __all__ = [
@@ -155,6 +155,8 @@ def loxodrome_inverse(
     # compute changes in isometric latitude and longitude between points
     disolat = geodetic2isometric(lat2, ell, False) - geodetic2isometric(lat1, ell, False)
     dlon = lon2 - lon1
+    # take the shorter way around in longitude, including across the 180 degree meridian
+    dlon = atan2(sin(dlon), cos(dlon))
 
     # compute azimuth
     az12 = atan2(dlon, disolat)
