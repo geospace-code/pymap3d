@@ -23,7 +23,7 @@ from .mathfun import copysign, fmod, hypot, isnan, sqrt
 __all__ = ["geodesic_direct", "geodesic_inverse", "geodesic_line", "geodesic_area"]
 
 # --- Constants ---
-_tiny = sqrt(2.220446049250313e-16)
+_tiny = sqrt(2.2250738585072014e-308)
 _tol0 = 2.220446049250313e-16
 _tol1 = 200 * _tol0
 _tol2 = sqrt(_tol0)
@@ -78,6 +78,18 @@ def _AngDiff(x, y):
     d = _AngNormalize(d)
     d, t2 = _sum_error(d if abs(d) != 180 else copysign(180.0, -t), t)
     return d, t2
+
+
+def _transit(lon1, lon2):
+    """1 or -1 if going from lon1 to lon2 crosses the prime meridian east or west, else 0"""
+    lon12, _ = _AngDiff(lon1, lon2)
+    lon1 = _AngNormalize(lon1)
+    lon2 = _AngNormalize(lon2)
+    if lon12 > 0 and ((lon1 < 0 and lon2 >= 0) or (lon1 > 0 and lon2 == 0)):
+        return 1
+    if lon12 < 0 and lon1 >= 0 and lon2 < 0:
+        return -1
+    return 0
 
 
 def _sincosd(x):
@@ -563,7 +575,7 @@ class _Geodesic:
             dlam12 = math.nan
 
         return (lam12, salp2, calp2, sig12, ssig1, csig1, ssig2, csig2,
-                eps, somg12, comg12, dlam12)
+                eps, domg12, dlam12)
 
     def _Inverse(self, lat1, lon1, lat2, lon2):
         lon12, lon12s = _AngDiff(lon1, lon2)
@@ -607,6 +619,7 @@ class _Geodesic:
         dn2 = sqrt(1.0 + self._ep2 * sbet2 ** 2)
 
         meridian = lat1 == -90 or slam12 == 0
+        omg12 = math.nan
 
         C1a = [0.0] * (_nC1 + 1)
         C2a = [0.0] * (_nC2 + 1)
@@ -651,7 +664,7 @@ class _Geodesic:
             calp1 = calp2 = 0.0
             salp1 = salp2 = 1.0
             s12x = self.a * lam12
-            sig12 = lam12 / self._f1
+            sig12 = omg12 = lam12 / self._f1
             m12x = self._b * math.sin(sig12)
             M12 = M21 = math.cos(sig12)
             a12 = lon12 / self._f1
@@ -677,7 +690,7 @@ class _Geodesic:
                 for numit in range(_maxit2):
                     (v, salp2, calp2, sig12,
                      ssig1, csig1, ssig2, csig2,
-                     eps, domg12, comg12, dlam12) = self._Lambda12(
+                     eps, domg12, dlam12) = self._Lambda12(
                         sbet1, cbet1, dn1, sbet2, cbet2, dn2,
                         salp1, calp1, slam12, clam12,
                         numit < _maxit1, C1a, C2a, C3a)
@@ -717,6 +730,10 @@ class _Geodesic:
                 m12x *= self._b
                 s12x *= self._b
                 a12 = math.degrees(sig12)
+                omg12 = lam12 - domg12
+
+        S12 = self._Area(sbet1, cbet1, salp1, calp1, sbet2, cbet2, salp2, calp2, omg12)
+        S12 *= swapp * lonsign * latsign
 
         if swapp < 0:
             salp1, salp2 = salp2, salp1
@@ -730,7 +747,46 @@ class _Geodesic:
 
         azi1 = _atan2d(salp1, calp1)
         azi2 = _atan2d(salp2, calp2)
-        return s12x, azi1, azi2
+        return s12x, azi1, azi2, S12
+
+    def _Area(self, sbet1, cbet1, salp1, calp1, sbet2, cbet2, salp2, calp2, omg12):
+        """
+        Area between the geodesic and the equator, Karney (2013) eqn. 58-63.
+        omg12 is nan for meridional geodesics.
+        """
+        S12 = 0.0
+
+        salp0 = salp1 * cbet1
+        calp0 = hypot(calp1, salp1 * sbet1)
+        if calp0 != 0 and salp0 != 0:
+            ssig1, csig1 = _norm2(sbet1, calp1 * cbet1)
+            ssig2, csig2 = _norm2(sbet2, calp2 * cbet2)
+            k2 = calp0 ** 2 * self._ep2
+            eps = k2 / (2.0 * (1.0 + sqrt(1.0 + k2)) + k2)
+            # _SinCosSeries() does not use element 0
+            C4a = [0.0] * _nC4
+            self._C4f(eps, C4a)
+            C4a = [0.0] + C4a
+            S12 = self.a ** 2 * calp0 * salp0 * self._e2 * (
+                _SinCosSeries(False, ssig2, csig2, C4a, _nC4) -
+                _SinCosSeries(False, ssig1, csig1, C4a, _nC4))
+
+        if not isnan(omg12) and math.cos(omg12) > -0.7071 and sbet2 - sbet1 < 1.75:
+            # accurate for short lines
+            dbet1 = 1.0 + cbet1
+            dbet2 = 1.0 + cbet2
+            alp12 = 2.0 * math.atan2(
+                math.sin(omg12) * (sbet1 * dbet2 + sbet2 * dbet1),
+                (1.0 + math.cos(omg12)) * (sbet1 * sbet2 + dbet1 * dbet2))
+        else:
+            salp12 = salp2 * calp1 - calp2 * salp1
+            calp12 = calp2 * calp1 + salp2 * salp1
+            if salp12 == 0 and calp12 < 0:
+                salp12 = _tiny * calp1
+                calp12 = -1.0
+            alp12 = math.atan2(salp12, calp12)
+
+        return S12 + self._c2 * alp12
 
     def _Direct(self, lat1, lon1, azi1, s12):
         salp1, calp1 = _sincosd(_AngNormalize(azi1))
@@ -873,7 +929,7 @@ def geodesic_inverse(
     if not deg:
         lat1, lon1 = math.degrees(lat1), math.degrees(lon1)
         lat2, lon2 = math.degrees(lat2), math.degrees(lon2)
-    dist, azi1, azi2 = g._Inverse(lat1, lon1, lat2, lon2)
+    dist, azi1, azi2, _ = g._Inverse(lat1, lon1, lat2, lon2)
     if not deg:
         azi1, azi2 = math.radians(azi1), math.radians(azi2)
     return dist, azi1, azi2
@@ -993,29 +1049,28 @@ def geodesic_area(
     if n < 3:
         raise ValueError("Polygon must have at least 3 vertices")
 
+    if not deg:
+        lats = [math.degrees(lat) for lat in lats]
+        lons = [math.degrees(lon) for lon in lons]
+
     g = _get_geodesic(ell)
     perimeter = 0.0
-    area_sum = 0.0
-    azi2_prev = None
-    azi1_first = None
+    area = 0.0
+    crossings = 0
 
     for i in range(n):
         j = (i + 1) % n
-        dist_ij, azi1_ij, azi2_ij = geodesic_inverse(
-            lats[i], lons[i], lats[j], lons[j], ell=ell, deg=deg)
+        dist_ij, _, _, S12 = g._Inverse(lats[i], lons[i], lats[j], lons[j])
         perimeter += dist_ij
-        if i == 0:
-            azi1_first = azi1_ij
-        else:
-            diff, _ = _AngDiff(azi2_prev, azi1_ij)
-            area_sum += diff
-        azi2_prev = azi2_ij
+        area -= S12
+        crossings += _transit(lons[i], lons[j])
 
-    diff, _ = _AngDiff(azi2_prev, azi1_first)
-    area_sum += diff
-
-    area = g._c2 * math.radians(area_sum)
     area0 = 4.0 * math.pi * g._c2
-    if abs(area) > area0 / 2:
-        area -= copysign(area0, area)
+    if crossings % 2:
+        # polygon encircles a pole
+        area += copysign(area0 / 2, -area)
+    if area > area0 / 2:
+        area -= area0
+    elif area <= -area0 / 2:
+        area += area0
     return area, perimeter
