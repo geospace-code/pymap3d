@@ -116,6 +116,26 @@ def test_array_ecef2geodetic():
         assert xyz1[i] == approx(xyz[i])
 
 
+@pytest.mark.parametrize("alt", [0, 1e4, 5.5e5, 2.02e7, 3.5786e7, 3.8e8])
+@pytest.mark.parametrize("lat", [-60, -5, 30, 45, 89])
+def test_ecef2geodetic_altitude(lat, alt):
+    """latitude is as accurate for satellites as it is near the ground"""
+    xyz = pm.geodetic2ecef(lat, 25, alt)
+
+    assert pm.ecef2geodetic(*xyz) == approx((lat, 25, alt), rel=1e-12, abs=1e-6)
+
+
+def test_array_ecef2geodetic_altitude():
+    np = pytest.importorskip("numpy")
+    lat = np.array([-60.0, 30.0, 45.0])
+    alt = np.array([5.5e5, 2.02e7, 3.5786e7])
+
+    lat1, _, alt1 = pm.ecef2geodetic(*pm.geodetic2ecef(lat, 25, alt))
+
+    assert lat1 == approx(lat, rel=1e-12)
+    assert alt1 == approx(alt, abs=1e-6)
+
+
 def test_inside_ecef2geodetic():
     np = pytest.importorskip("numpy")
     # test values with no points inside ellipsoid

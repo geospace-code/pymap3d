@@ -180,6 +180,18 @@ def ecef2geodetic(
 
         return lat, alt
 
+    def _newton_step(Beta, hxy, z):
+        """
+        Newton step for the parametric latitude Beta of the point's foot on the ellipsoid:
+        a * hxy * sin(Beta) - b * z * cos(Beta) - E**2 * sin(Beta) * cos(Beta) = 0
+        """
+        s = sin(Beta)
+        c = cos(Beta)
+        ah = ell.semimajor_axis * hxy
+        bz = ell.semiminor_axis * z
+
+        return (ah * s - bz * c - E**2 * s * c) / (ah * c + bz * s - E**2 * (c**2 - s**2))
+
     def _beta_numpy(x, y, z) -> tuple:
         """using Numpy"""
         Beta = empty_like(r)
@@ -193,6 +205,8 @@ def ecef2geodetic(
             ell.semimajor_axis * huE[~ibad] * 1 / cos(Beta[~ibad])
             - E**2 * cos(Beta[~ibad])
         )
+        # eqn. 13 alone leaves a latitude error that grows with altitude
+        Beta[~ibad] -= _newton_step(Beta[~ibad], hxy[~ibad], z[~ibad])
         iz = ibad & isclose(z, 0)
         i1 = ibad & ~iz & (z > 0)
         i2 = ibad & ~iz & ~i1
@@ -218,6 +232,7 @@ def ecef2geodetic(
                     (ell.semiminor_axis * u - ell.semimajor_axis * huE + E**2)
                     * sin(Beta)
                 ) / (ell.semimajor_axis * huE * 1 / cos(Beta) - E**2 * cos(Beta))
+                Beta -= _newton_step(Beta, hxy, z)
         except (ArithmeticError, RuntimeWarning):
             if isclose(z, 0):
                 Beta = 0
