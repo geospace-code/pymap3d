@@ -5,6 +5,8 @@ import math
 import pymap3d as pm
 import pymap3d.ellipsoid as ellipsoid
 import pymap3d.karney as karney
+from math import radians
+
 import pytest
 from pytest import approx
 
@@ -104,15 +106,33 @@ class TestGeodesicLine:
         assert len(lons) == 50
 
 
+def test_inverse_direct_pole():
+    """reference values from GeographicLib"""
+    s12 = 5017021.351334979
+    assert karney.geodesic_inverse(90, 0, 45, 30)[0] == approx(s12, abs=1e-6)
+    lat, lon, _ = karney.geodesic_direct(90, 0, 150, s12)
+    assert (lat, lon) == approx((45, 30), abs=1e-10)
+
+
 class TestGeodesicArea:
-    def test_triangle(self):
-        """Small equilateral-ish triangle."""
-        lats = [0, 1, 0.5]
-        lons = [0, 0, 0.866]
-        area, perim = karney.geodesic_area(lats, lons)
-        # Should be positive (CCW) and roughly match planar area
-        assert area > 0
-        assert perim > 0
+    @pytest.mark.parametrize(
+        "lats, lons, area, perimeter",
+        [
+            ([0, 0, 1, 1], [0, 1, 1, 0], 12308778361.469452, 443770.91724830196),
+            ([45, 45, 45.001], [0, 0.001, 0.0005], 4381.190059483051, 314.68112385691484),
+            ([10, 10, 20], [175, -175, 180], 606169104779.4294, 3556142.92721284),
+            ([60, 60, 60], [0, 120, -120], 15797025696584.125, 17180928.458437745),
+        ],
+        ids=["1 degree box", "100 m triangle", "antimeridian", "around pole"],
+    )
+    def test_area(self, lats, lons, area, perimeter):
+        """reference values from GeographicLib"""
+        assert karney.geodesic_area(lats, lons) == approx((area, perimeter), rel=1e-9)
+        # clockwise is negative
+        assert karney.geodesic_area(lats[::-1], lons[::-1]) == approx((-area, perimeter), rel=1e-9)
+
+        rlats, rlons = [radians(x) for x in lats], [radians(x) for x in lons]
+        assert karney.geodesic_area(rlats, rlons, deg=False) == approx((area, perimeter), rel=1e-9)
 
     def test_too_few_points(self):
         with pytest.raises(ValueError):
