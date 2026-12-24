@@ -1,7 +1,9 @@
 import datetime
+import sys
 
 import pymap3d as pm
 import pytest
+from pymap3d.earth_orientation import polar_motion_matrix
 from pytest import approx
 
 try:
@@ -140,6 +142,42 @@ def test_eci_ecef_eop_roundtrip():
     eci = pm.ecef2eci(*ecef, UTC, force_non_astropy=True, **eop)
 
     assert eci == approx(ECI, abs=1e-6)
+
+
+def test_polar_motion_matrix():
+    """TIRS => ITRS, reference values from ERFA pom00(xp, yp, sp=0)"""
+    erfa_pom00 = (
+        (0.9999999999998962, 0.0, 4.5572486024294806e-07),
+        (7.158509364984461e-13, 0.9999999999987663, -1.5707963267940877e-06),
+        (-4.5572486024238584e-07, 1.5707963267942508e-06, 0.9999999999986625),
+    )
+
+    matrix = polar_motion_matrix(0.094, 0.324)
+
+    for row, ref in zip(matrix, erfa_pom00):
+        assert row == approx(ref, abs=1e-15)
+
+
+def test_eci2ecef_numpy_eop():
+    """IERS Earth orientation values for UTC should bring the result close to Astropy"""
+    pytest.importorskip("astropy")
+
+    eop = {"delta_ut1": -0.03849, "xp": 0.0778, "yp": 0.2725}
+
+    ecef = pm.eci2ecef(*ECI, UTC, force_non_astropy=True, **eop)
+
+    assert ecef == approx(pm.eci2ecef(*ECI, UTC), abs=5)
+
+
+def test_geodetic2eci_eop(monkeypatch):
+    # use the pure-Python path even if Astropy is installed
+    monkeypatch.delitem(sys.modules, "astropy", raising=False)
+    eop = {"delta_ut1": -0.139198, "xp": 0.094, "yp": 0.324}
+    lla = [27.880801, -163.722058, 408850.646]
+
+    eci = pm.geodetic2eci(*lla, UTC, **eop)
+
+    assert pm.eci2geodetic(*eci, UTC, **eop) == approx(lla, rel=1e-9)
 
 
 def test_eci_ecef_state_eop_roundtrip():
