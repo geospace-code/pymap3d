@@ -25,6 +25,7 @@ try:
         linspace,
         log,
         minimum,
+        multiply,
         power,
         radians,
         sign,
@@ -55,6 +56,8 @@ except ImportError:
         sqrt,
         tan,
     )
+
+    from operator import mul as multiply  # type: ignore[assignment]
 
     def minimum(x, y):  # type: ignore
         return min(x, y)
@@ -101,6 +104,7 @@ __all__ = [
     "isnan",
     "log",
     "minimum",
+    "multiply",
     "linspace",
     "power",
     "radians",

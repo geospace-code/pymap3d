@@ -18,7 +18,7 @@ try:
 except ImportError:
     pass
 
-from .mathfun import asin, cos, degrees, radians, sqrt
+from .mathfun import asin, cos, degrees, multiply, radians, sin, sqrt
 
 __all__ = ["anglesep", "anglesep_meeus", "haversine"]
 
@@ -140,4 +140,5 @@ def haversine(theta: FloatLike):
     https://en.wikipedia.org/wiki/Haversine
     Meeus p. 111
     """
-    return (1 - cos(theta)) / 2.0
+    # Avoid cancellation when cos(theta) rounds to one.
+    return sin(multiply(theta, 0.5)) ** 2
