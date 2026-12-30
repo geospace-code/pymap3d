@@ -22,7 +22,10 @@ def test_scalar_enu(xyz):
         pytest.importorskip("numpy")
 
     enu = pm.ecef2enu(*xyz, 0, 90, -100)
-    assert pm.enu2ecef(*enu, 0, 90, -100) == approx(xyz)
+    x, y, z = pm.enu2ecef(*enu, 0, 90, -100)
+    assert x == approx(xyz[0])
+    assert y == approx(xyz[1])
+    assert z == approx(xyz[2])
 
 
 def test_array_enu():
@@ -37,7 +40,10 @@ def test_array_enu():
 
     e, n, u = pm.ecef2enu(x, y, z, lat, lon, h)
 
-    assert pm.enu2ecef(e, n, u, lat, lon, h) == approx((x, y, z))
+    x1, y1, z1 = pm.enu2ecef(e, n, u, lat, lon, h)
+    assert x1 == approx(x)
+    assert y1 == approx(y)
+    assert z1 == approx(z)
 
     x = np.atleast_1d(0)
     y = np.atleast_1d(A)
@@ -47,7 +53,10 @@ def test_array_enu():
     h = np.atleast_1d(-100)
 
     e, n, u = pm.ecef2enu(x, y, z, lat, lon, h)
-    assert pm.enu2ecef(e, n, u, lat, lon, h) == approx((x, y, z))
+    x1, y1, z1 = pm.enu2ecef(e, n, u, lat, lon, h)
+    assert x1 == approx(x)
+    assert y1 == approx(y)
+    assert z1 == approx(z)
 
 
 @pytest.mark.parametrize(
