@@ -1,3 +1,7 @@
+from dataclasses import FrozenInstanceError
+import copy
+import pickle
+
 import pytest
 from pytest import approx
 import pymap3d as pm
@@ -170,3 +174,20 @@ def test_ellipsoid():
     assert pm.ecef2geodetic(*xyz0, ell=pm.Ellipsoid.from_name("pluto")) == approx(
         [41.82336630167669, -82.00647850636021, 5180878.158671274]
     )
+
+
+def test_ellipsoid_is_immutable():
+    ell = pm.Ellipsoid.from_name("wgs84")
+    ref = pm.geodetic2ecef(0, 0, 0)
+
+    with pytest.raises(FrozenInstanceError):
+        ell.semimajor_axis = 1.0
+
+    assert pm.geodetic2ecef(0, 0, 0) == ref
+
+
+def test_ellipsoid_copy_pickle():
+    ell = pm.Ellipsoid(6378137.0, 6356752.0, name="custom", model="custom")
+
+    assert copy.deepcopy(ell) == ell
+    assert pickle.loads(pickle.dumps(ell)) == ell
