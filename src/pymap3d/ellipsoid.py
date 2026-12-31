@@ -18,12 +18,15 @@ class Model(TypedDict):
     b: float
 
 
-@dataclass
+@dataclass(frozen=True)
 class Ellipsoid:
     """
     generate reference ellipsoid parameters
 
     as everywhere else in pymap3d, distance units are METERS
+
+    Instances are immutable, since from_name() shares one instance per model, including
+    the default used throughout pymap3d. Create a new Ellipsoid to use other parameters.
 
     Ellipsoid sources
     -----------------
@@ -91,30 +94,28 @@ class Ellipsoid:
             Short name for the ellipsoid
         """
 
-        self.flattening = (
-            flattening
-            if flattening is not None
-            else (semimajor_axis - semiminor_axis) / semimajor_axis
-        )
+        if flattening is None:
+            flattening = (semimajor_axis - semiminor_axis) / semimajor_axis
 
-        assert self.flattening >= 0, "flattening must be >= 0"
+        assert flattening >= 0, "flattening must be >= 0"
 
-        self.thirdflattening = (
-            thirdflattening
-            if thirdflattening is not None
-            else (semimajor_axis - semiminor_axis) / (semimajor_axis + semiminor_axis)
-        )
+        if thirdflattening is None:
+            thirdflattening = (semimajor_axis - semiminor_axis) / (semimajor_axis + semiminor_axis)
 
-        self.eccentricity = (
-            eccentricity
-            if eccentricity is not None
-            else sqrt(2 * self.flattening - self.flattening**2)
-        )
+        if eccentricity is None:
+            eccentricity = sqrt(2 * flattening - flattening**2)
 
-        self.name = name
-        self.model = model
-        self.semimajor_axis = semimajor_axis
-        self.semiminor_axis = semiminor_axis
+        # frozen dataclass: assign via object.__setattr__
+        for key, value in (
+            ("model", model),
+            ("name", name),
+            ("semimajor_axis", semimajor_axis),
+            ("semiminor_axis", semiminor_axis),
+            ("flattening", flattening),
+            ("thirdflattening", thirdflattening),
+            ("eccentricity", eccentricity),
+        ):
+            object.__setattr__(self, key, value)
 
     models = {
         # Earth ellipsoids
