@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ._typing import FloatArray, FloatLike
+from ._typing import FloatLike
 
 import warnings
 
@@ -181,7 +181,7 @@ def geocentric2geodetic(geocentric_lat: FloatLike, alt_m, ell: Ellipsoid | None 
     return degrees(geodetic_lat) if deg else geodetic_lat
 
 
-def geodetic2isometric(geodetic_lat: FloatArray, ell: Ellipsoid | None = None, deg: bool = True):
+def geodetic2isometric(geodetic_lat: FloatLike, ell: Ellipsoid | None = None, deg: bool = True):
     """
     computes isometric latitude on an ellipsoid
 
@@ -230,7 +230,7 @@ def geodetic2isometric(geodetic_lat: FloatArray, ell: Ellipsoid | None = None, d
     i = abs(coslat) <= COS_EPS
 
     try:
-        isometric_lat[i] = sign(geodetic_lat[i]) * inf
+        isometric_lat[i] = sign(geodetic_lat[i]) * inf  # type: ignore[index]
     except TypeError:
         if i:
             isometric_lat = sign(geodetic_lat) * inf
@@ -377,7 +377,7 @@ def geodetic2conformal(geodetic_lat: FloatLike, ell: Ellipsoid | None = None, de
 
 # %% rectifying
 def geodetic2rectifying(
-    geodetic_lat: FloatLike | FloatArray, ell: Ellipsoid | None = None, deg: bool = True
+    geodetic_lat: FloatLike, ell: Ellipsoid | None = None, deg: bool = True
 ):
     """
     converts from geodetic latitude to rectifying latitude
@@ -477,7 +477,7 @@ def rectifying2geodetic(rectifying_lat: FloatLike, ell: Ellipsoid | None = None,
 
 
 # %% authalic
-def geodetic2authalic(geodetic_lat: FloatArray, ell: Ellipsoid | None = None, deg: bool = True):
+def geodetic2authalic(geodetic_lat: FloatLike, ell: Ellipsoid | None = None, deg: bool = True):
     """
     converts from geodetic latitude to authalic latitude
 

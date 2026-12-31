@@ -25,7 +25,7 @@ __all__ = ["anglesep", "anglesep_meeus", "haversine"]
 
 def anglesep_meeus(
     lon0: FloatLike, lat0: FloatLike, lon1: FloatLike, lat1: FloatLike, deg: bool = True
-) -> float:
+):
     """
     Parameters
     ----------

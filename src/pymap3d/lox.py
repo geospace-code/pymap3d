@@ -11,7 +11,7 @@ from math import pi, tau
 
 from .mathfun import minimum
 
-from ._typing import FloatArray, FloatLike, NDArray
+from ._typing import FloatLike, NDArray
 
 from . import rcurve, rsphere
 from .ellipsoid import Ellipsoid
@@ -37,7 +37,7 @@ __all__ = [
 COS_EPS = 1e-9
 
 
-def meridian_dist(lat: FloatLike | FloatArray, ell: Ellipsoid | None = None, deg: bool = True):
+def meridian_dist(lat: FloatLike, ell: Ellipsoid | None = None, deg: bool = True):
     """
     Computes the ground distance on an ellipsoid from the equator to the input latitude.
 
@@ -59,8 +59,8 @@ def meridian_dist(lat: FloatLike | FloatArray, ell: Ellipsoid | None = None, deg
 
 
 def meridian_arc(
-    lat1: FloatLike | FloatArray,
-    lat2: FloatLike | FloatArray,
+    lat1: FloatLike,
+    lat2: FloatLike,
     ell: Ellipsoid | None = None,
     deg: bool = True,
 ):
@@ -92,10 +92,10 @@ def meridian_arc(
 
 
 def loxodrome_inverse(
-    lat1: FloatArray,
-    lon1: FloatArray,
-    lat2: FloatArray,
-    lon2: FloatArray,
+    lat1: FloatLike,
+    lon1: FloatLike,
+    lat2: FloatLike,
+    lon2: FloatLike,
     ell: Ellipsoid | None = None,
     deg: bool = True,
 ) -> tuple:
@@ -166,7 +166,7 @@ def loxodrome_inverse(
     # straight east or west
     i = aux < COS_EPS
     try:
-        dist[i] = departure(lon2[i], lon1[i], lat1[i], ell, deg=False)
+        dist[i] = departure(lon2[i], lon1[i], lat1[i], ell, deg=False)  # type: ignore[index]
     except (AttributeError, TypeError):
         if i:
             dist = departure(lon2, lon1, lat1, ell, deg=False)
@@ -181,10 +181,10 @@ def loxodrome_inverse(
 
 
 def loxodrome_direct(
-    lat1: FloatArray,
-    lon1: FloatArray,
-    rng: FloatArray,
-    a12: FloatArray,
+    lat1: FloatLike,
+    lon1: FloatLike,
+    rng: FloatLike,
+    a12: FloatLike,
     ell: Ellipsoid | None = None,
     deg: bool = True,
 ) -> tuple:
@@ -220,7 +220,7 @@ def loxodrome_direct(
     if deg:
         lat1, lon1, a12 = radians(lat1), radians(lon1), radians(a12)
 
-    a12 = a12 % tau
+    a12 = a12 % tau  # type: ignore[operator]
 
     try:
         lat1, rng, a12 = broadcast_arrays(lat1, rng, a12)
@@ -229,7 +229,7 @@ def loxodrome_direct(
         if (rng < 0).any():
             raise ValueError("ground distance must be >= 0")
     except NameError:
-        if abs(lat1) > pi / 2:
+        if abs(lat1) > pi / 2:  # type: ignore[operator]
             raise ValueError("-90 <= latitude <= 90")
         if rng < 0:
             raise ValueError("ground distance must be >= 0")
@@ -252,7 +252,7 @@ def loxodrome_direct(
     dlon = tan(a12) * (newiso - iso)
 
     try:
-        dlon[i] = sign(pi - a12[i]) * rng[i] / rcurve.parallel(lat1[i], ell, False)
+        dlon[i] = sign(pi - a12[i]) * rng[i] / rcurve.parallel(lat1[i], ell, False)  # type: ignore[index]
     except (AttributeError, TypeError):
         if i:  # straight east or west
             dlon = sign(pi - a12) * rng / rcurve.parallel(lat1, ell, False)
@@ -269,9 +269,9 @@ def loxodrome_direct(
 
 
 def departure(
-    lon1: FloatLike | FloatArray,
-    lon2: FloatLike | FloatArray,
-    lat: FloatLike | FloatArray,
+    lon1: FloatLike,
+    lon2: FloatLike,
+    lat: FloatLike,
     ell: Ellipsoid | None = None,
     deg: bool = True,
 ):
