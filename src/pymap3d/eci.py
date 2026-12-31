@@ -435,39 +435,14 @@ def _apply_state_rotation(
             rotation, rotation_rate, x, y, z, vx, vy, vz, inverse=inverse
         )
 
-    x = numpy.atleast_1d(x)
-    y = numpy.atleast_1d(y)
-    z = numpy.atleast_1d(z)
-    vx = numpy.atleast_1d(vx)
-    vy = numpy.atleast_1d(vy)
-    vz = numpy.atleast_1d(vz)
+    x, y, z, vx, vy, vz = (numpy.asarray(v, dtype=float) for v in (x, y, z, vx, vy, vz))
     assert x.shape == y.shape == z.shape == vx.shape == vy.shape == vz.shape, (
         "shape mismatch between position and velocity inputs"
     )
 
-    pos_in = numpy.column_stack((x.ravel(), y.ravel(), z.ravel()))
-    vel_in = numpy.column_stack((vx.ravel(), vy.ravel(), vz.ravel()))
-    pos_out = numpy.empty((x.size, 3))
-    vel_out = numpy.empty((x.size, 3))
-
-    for i in range(pos_in.shape[0]):
-        x, y, z, vx, vy, vz = _apply_state_rotation_scalar(
-            rotation,
-            rotation_rate,
-            *tuple(pos_in[i, :]),
-            *tuple(vel_in[i, :]),
-            inverse=inverse,
-        )
-        pos_out[i, :] = (x, y, z)
-        vel_out[i, :] = (vx, vy, vz)
-
-    return (
-        pos_out[:, 0].reshape(x.shape),
-        pos_out[:, 1].reshape(y.shape),
-        pos_out[:, 2].reshape(z.shape),
-        vel_out[:, 0].reshape(vx.shape),
-        vel_out[:, 1].reshape(vy.shape),
-        vel_out[:, 2].reshape(vz.shape),
+    # the 3x3 helpers only add and multiply, so they apply elementwise to arrays
+    return _apply_state_rotation_scalar(
+        rotation, rotation_rate, x, y, z, vx, vy, vz, inverse=inverse
     )
 
 
@@ -483,7 +458,7 @@ def _apply_state_rotation_scalar(
     *,
     inverse: bool,
 ):
-    """Scalar state rotation helper."""
+    """State rotation helper for scalars or same-shape arrays."""
 
     if inverse:
         position = matvec3(transpose3(rotation), (x, y, z))
