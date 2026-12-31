@@ -115,6 +115,32 @@ def test_ecef2eci_state_numpy():
     assert state[3:] == approx(ref[3:], abs=0.05)
 
 
+@pytest.mark.parametrize("func", [pm.eci2ecef_state, pm.ecef2eci_state])
+@pytest.mark.parametrize("shape", [(6,), (2, 3)])
+def test_state_array_matches_scalar(func, shape):
+    np = pytest.importorskip("numpy")
+
+    scale = np.linspace(0.9, 1.1, 6).reshape(shape)
+    state = [component * scale for component in ECI_STATE]
+
+    out = func(*state, UTC, force_non_astropy=True)
+
+    assert all(component.shape == shape for component in out)
+    for i in np.ndindex(shape):
+        ref = func(*(component[i] for component in state), UTC, force_non_astropy=True)
+        assert [component[i] for component in out] == approx(ref, rel=1e-12)
+
+
+@pytest.mark.parametrize("func", [pm.eci2ecef_state, pm.ecef2eci_state])
+def test_state_scalar_with_length_one_array(func):
+    np = pytest.importorskip("numpy")
+
+    ref = func(*ECI_STATE, UTC, force_non_astropy=True)
+    out = func(np.array([ECI_STATE[0]]), *ECI_STATE[1:], UTC, force_non_astropy=True)
+
+    assert out == approx(ref)
+
+
 def test_eci2geodetic():
     lla = pm.eci2geodetic(*ECI, UTC)
 
