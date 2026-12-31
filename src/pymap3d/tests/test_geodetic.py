@@ -249,3 +249,18 @@ def test_numpy_geodetic2ecef(lla, xyz):
 
     atol_dist = 1  # meters
     assert xyz1 == approx(xyz, abs=atol_dist)
+
+
+@pytest.mark.parametrize("dtype", ["int32", "int64"])
+def test_ecef2geodetic_integer(dtype):
+    np = pytest.importorskip("numpy")
+
+    xyz = [round(v) for v in xyz0]
+    ref = pm.ecef2geodetic(*map(float, xyz))
+
+    # array and NumPy scalar
+    lla = pm.ecef2geodetic(*(np.array([v, v], dtype=dtype) for v in xyz))
+    for value, expected in zip(lla, ref):
+        assert value == approx([expected, expected])
+
+    assert pm.ecef2geodetic(*(np.dtype(dtype).type(v) for v in xyz)) == approx(ref)
