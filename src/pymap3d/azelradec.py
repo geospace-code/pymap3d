@@ -10,6 +10,7 @@ import sys
 from .vallado import azel2radec as vazel2radec
 from .vallado import radec2azel as vradec2azel
 from ._typing import FloatLike
+from .earth_orientation import warn_eop_ignored
 
 try:
     from astropy import units as u
@@ -62,6 +63,7 @@ def azel2radec(
             az_deg, el_deg, lat_deg, lon_deg, time, delta_ut1=delta_ut1
         )
     else:
+        warn_eop_ignored(delta_ut1)
         return azel2radec_astropy(az_deg, el_deg, lat_deg, lon_deg, time)
 
 
@@ -123,6 +125,7 @@ def radec2azel(
             ra_deg, dec_deg, lat_deg, lon_deg, time, delta_ut1=delta_ut1
         )
     else:
+        warn_eop_ignored(delta_ut1)
         return radec2azel_astropy(ra_deg, dec_deg, lat_deg, lon_deg, time)
 
 

@@ -15,6 +15,7 @@ from .earth_orientation import (
     juliandate as _juliandate,
     utc_to_tt,
     utc_with_offset,
+    warn_eop_ignored,
 )
 
 try:
@@ -69,6 +70,7 @@ def datetime2sidereal(
         ]
 
     if "astropy" in sys.modules and not force_non_astropy:
+        warn_eop_ignored(delta_ut1)
         return datetime2sidereal_astropy(time, lon_radians)
     else:
         return datetime2sidereal_vallado(time, lon_radians, delta_ut1=delta_ut1)

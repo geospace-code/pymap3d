@@ -19,7 +19,13 @@ try:
 except ImportError:
     pass
 
-from .earth_orientation import eci_to_ecef_matrix, eci_to_ecef_matrix_rate, matvec3, transpose3
+from .earth_orientation import (
+    eci_to_ecef_matrix,
+    eci_to_ecef_matrix_rate,
+    matvec3,
+    transpose3,
+    warn_eop_ignored,
+)
 
 __all__ = ["eci2ecef", "ecef2eci", "eci2ecef_state", "ecef2eci_state"]
 
@@ -72,6 +78,7 @@ def eci2ecef(
     """
 
     if "astropy" in sys.modules and not force_non_astropy:
+        warn_eop_ignored(delta_ut1, xp, yp)
         xe, ye, ze = eci2ecef_astropy(x, y, z, time)
     else:
         xe, ye, ze = eci2ecef_numpy(x, y, z, time, delta_ut1=delta_ut1, xp=xp, yp=yp)
@@ -163,6 +170,7 @@ def ecef2eci(
     """
 
     if "astropy" in sys.modules and not force_non_astropy:
+        warn_eop_ignored(delta_ut1, xp, yp)
         xe, ye, ze = ecef2eci_astropy(x, y, z, time)
     else:
         xe, ye, ze = ecef2eci_numpy(x, y, z, time, delta_ut1=delta_ut1, xp=xp, yp=yp)
@@ -221,6 +229,7 @@ def eci2ecef_state(
     """
 
     if "astropy" in sys.modules and not force_non_astropy:
+        warn_eop_ignored(delta_ut1, xp, yp)
         x, y, z, vx, vy, vz = eci2ecef_state_astropy(x, y, z, vx, vy, vz, time)
     else:
         x, y, z, vx, vy, vz = eci2ecef_state_numpy(
@@ -317,6 +326,7 @@ def ecef2eci_state(
     """
 
     if "astropy" in sys.modules and not force_non_astropy:
+        warn_eop_ignored(delta_ut1, xp, yp)
         x, y, z, vx, vy, vz = ecef2eci_state_astropy(x, y, z, vx, vy, vz, time)
     else:
         x, y, z, vx, vy, vz = ecef2eci_state_numpy(
