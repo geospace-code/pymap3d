@@ -127,6 +127,11 @@ def ecef2geodetic(
 
     ell = resolve_ellipsoid(ell)
 
+    # integer arrays would overflow when squared. Multiplying keeps float32 as float32.
+    x = 1.0 * x
+    y = 1.0 * y
+    z = 1.0 * z
+
     r = sqrt(x**2 + y**2 + z**2)
 
     E = sqrt(ell.semimajor_axis**2 - ell.semiminor_axis**2)
