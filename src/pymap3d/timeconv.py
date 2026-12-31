@@ -28,5 +28,9 @@ def str2dt(time: DatetimeLike):
         return time
     elif isinstance(time, str):
         return datetime.fromisoformat(time)
-    else:
-        return time.astype(datetime)
+
+    if time.dtype.kind == "M":
+        # NumPy converts to datetime only from microseconds; nanoseconds would become int
+        time = time.astype("datetime64[us]")
+
+    return time.astype(datetime)
