@@ -48,9 +48,7 @@ class Ellipsoid:
 
     gsk2011: https://racurs.ru/downloads/documentation/gost_r_32453-2017.pdf
 
-    mars: https://tharsis.gsfc.nasa.gov/geodesy.html
-
-    mercury, venus, moon, jupiter, saturn, uranus, neptune:
+    mercury, venus, moon, mars, jupiter, saturn, uranus, neptune:
 
     - https://nssdc.gsfc.nasa.gov/planetary/factsheet/index.html
 
@@ -177,7 +175,7 @@ class Ellipsoid:
         "mercury": {"name": "Mercury", "a": 2440500.0, "b": 2438300.0},
         "venus": {"name": "Venus", "a": 6051800.0, "b": 6051800.0},
         "moon": {"name": "Moon", "a": 1738100.0, "b": 1736000.0},
-        "mars": {"name": "Mars", "a": 3396900.0, "b": 3376097.80585952},
+        "mars": {"name": "Mars", "a": 3396200.0, "b": 3376200.0},
         "jupiter": {"name": "Jupiter", "a": 71492000.0, "b": 66770054.3475922},
         "io": {"name": "Io", "a": 1829.7, "b": 1815.8},
         "saturn": {"name": "Saturn", "a": 60268000.0, "b": 54364301.5271271},
