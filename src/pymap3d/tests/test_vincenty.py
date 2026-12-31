@@ -25,3 +25,23 @@ def test_track2_unit(deg):
 
     assert lats == approx(lat0)
     assert lons == approx(lon0)
+
+
+def test_radian_inputs_not_modified():
+    np = pytest.importorskip("numpy")
+
+    # poles are the values adjusted internally
+    lat = np.array([np.pi / 2, -np.pi / 2, 0.1])
+    other = np.array([0.2, 0.3, 0.4])
+    lat0 = lat.copy()
+    lat.flags.writeable = False
+
+    ref = vincenty.vdist(np.degrees(lat), 0.0, np.degrees(other), 0.0)
+    dist, az = vincenty.vdist(lat, 0.0, other, 0.0, deg=False)
+    assert dist == approx(ref[0])
+    assert np.degrees(az) == approx(ref[1])
+
+    vincenty.vdist(other, 0.0, lat, 0.0, deg=False)
+    vincenty.vreckon(lat, 0.0, 1e3, 0.5, deg=False)
+
+    assert (lat == lat0).all()
