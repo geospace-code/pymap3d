@@ -105,6 +105,10 @@ def vdist(lat1, lon1, lat2, lon2, ell: Ellipsoid | None = None, deg: bool = True
         lon1 = radians(lon1)
         lat2 = radians(lat2)
         lon2 = radians(lon2)
+    else:
+        # latitudes are adjusted in-place near the poles: don't modify caller's arrays
+        lat1 = copy(lat1)
+        lat2 = copy(lat2)
 
     try:
         if (abs(lat1) > pi / 2).any() | (abs(lat2) > pi / 2).any():
@@ -341,6 +345,9 @@ def vreckon(
         lat1 = radians(lat1)  # intial latitude in radians
         lon1 = radians(lon1)  # intial longitude in radians
         azim = radians(azim)
+    else:
+        # latitude is adjusted in-place near the poles: don't modify caller's array
+        lat1 = copy(lat1)
 
     try:
         if (abs(lat1) > pi / 2).any():
