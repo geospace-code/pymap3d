@@ -50,3 +50,18 @@ def test_numpy_radec2azel():
     pytest.importorskip("numpy")
     azel1 = pm.radec2azel([166.503208, 166.503208], [55, 55], lat, lon, t0)
     assert azel1 == approx(azel, rel=0.01)
+
+
+@pytest.mark.parametrize("func,args", [(pm.azel2radec, azel), (pm.radec2azel, radec)])
+def test_delta_ut1(func, args):
+    """delta_ut1 changes the pure-Python result, even if Astropy is installed"""
+    ref = func(*args, lat, lon, t0, force_non_astropy=True)
+    out = func(*args, lat, lon, t0, force_non_astropy=True, delta_ut1=60.0)
+    assert abs(out[0] - ref[0]) > 0.1
+
+
+@pytest.mark.parametrize("func,args", [(pm.azel2radec, azel), (pm.radec2azel, radec)])
+def test_astropy_warns_delta_ut1_ignored(func, args):
+    pytest.importorskip("astropy")
+    with pytest.warns(UserWarning, match="ignored when Astropy is used"):
+        func(*args, lat, lon, t0, delta_ut1=0.5)

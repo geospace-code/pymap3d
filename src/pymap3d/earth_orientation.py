@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import warnings
+
 from datetime import datetime, timedelta, timezone
 from math import cos, pi, sin, tau
 
@@ -39,6 +41,18 @@ _LEAP_SECONDS = (
     (datetime(2015, 7, 1, tzinfo=timezone.utc), 36),
     (datetime(2017, 1, 1, tzinfo=timezone.utc), 37),
 )
+
+
+def warn_eop_ignored(delta_ut1: float = 0.0, xp: float = 0.0, yp: float = 0.0) -> None:
+    """Warn that user-supplied Earth orientation parameters don't affect the Astropy path."""
+
+    if delta_ut1 or xp or yp:
+        warnings.warn(
+            "delta_ut1, xp, yp are ignored when Astropy is used, "
+            "as Astropy applies its own Earth orientation data. "
+            "Where available, use force_non_astropy=True to apply these parameters.",
+            stacklevel=3,
+        )
 
 
 def ensure_utc(time: datetime) -> datetime:

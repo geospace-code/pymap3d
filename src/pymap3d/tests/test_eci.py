@@ -1,4 +1,5 @@
 import datetime
+import sys
 
 import pymap3d as pm
 import pytest
@@ -183,3 +184,33 @@ def test_eci_aer():
     rel = 0.1 if astropy is None else 0.001
 
     assert eci2 == approx(eci, rel=rel)
+
+
+EOP = {"delta_ut1": -0.139198, "xp": 0.094, "yp": 0.324}
+
+
+@pytest.mark.parametrize(
+    "func,args",
+    [
+        (pm.eci2ecef, ECI),
+        (pm.ecef2eci, ECEF),
+        (pm.eci2ecef_state, ECI_STATE),
+        (pm.ecef2eci_state, (*ECEF, 100.0, -250.0, 50.0)),
+        (pm.geodetic2eci, (28, -80, 100)),
+    ],
+)
+def test_astropy_warns_eop_ignored(func, args):
+    pytest.importorskip("astropy")
+
+    with pytest.warns(UserWarning, match="ignored when Astropy is used"):
+        func(*args, UTC, **EOP)
+
+
+def test_geodetic2eci_uses_eop(monkeypatch):
+    monkeypatch.delitem(sys.modules, "astropy", raising=False)
+    lla = (28, -80, 100)
+
+    eci = pm.geodetic2eci(*lla, UTC, **EOP)
+
+    assert eci == approx(pm.ecef2eci(*pm.geodetic2ecef(*lla), UTC, **EOP), abs=1e-6)
+    assert abs(eci[0] - pm.geodetic2eci(*lla, UTC)[0]) > 1
