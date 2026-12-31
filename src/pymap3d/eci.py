@@ -435,7 +435,9 @@ def _apply_state_rotation(
             rotation, rotation_rate, x, y, z, vx, vy, vz, inverse=inverse
         )
 
-    x, y, z, vx, vy, vz = (numpy.asarray(v, dtype=float) for v in (x, y, z, vx, vy, vz))
+    x, y, z, vx, vy, vz = (
+        numpy.atleast_1d(numpy.asarray(v, dtype=float)) for v in (x, y, z, vx, vy, vz)
+    )
     assert x.shape == y.shape == z.shape == vx.shape == vy.shape == vz.shape, (
         "shape mismatch between position and velocity inputs"
     )
