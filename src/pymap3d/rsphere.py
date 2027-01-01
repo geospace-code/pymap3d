@@ -36,9 +36,8 @@ def eqavol(ell: Ellipsoid | None = None) -> float:
 
     ell = resolve_ellipsoid(ell)
 
-    f = ell.flattening
-
-    return ell.semimajor_axis * (1 - f / 3 - f**2 / 9)
+    # Equal volumes require radius**3 = a**2 * b.
+    return ell.semimajor_axis * (ell.semiminor_axis / ell.semimajor_axis) ** (1 / 3)
 
 
 def authalic(ell: Ellipsoid | None = None) -> float:

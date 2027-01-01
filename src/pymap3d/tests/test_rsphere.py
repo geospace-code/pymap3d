@@ -15,6 +15,11 @@ def test_geocentric_radius():
     assert rcurve.geocentric_radius(30) == approx(6372824.0)
 
 
+def test_equal_volume_for_oblate_model():
+    model = pm.Ellipsoid(100, 80)
+    assert rsphere.eqavol(model) ** 3 == approx(800000, rel=1e-13)
+
+
 def test_rsphere_eqavol():
     assert rsphere.eqavol() == approx(6371000.8049)
 
