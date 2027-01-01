@@ -383,7 +383,11 @@ def vreckon(
     except AttributeError:
         i = abs(sigma - sigmaP) > 1e-12
 
-    while i:
+    # converges in a few iterations, but rounding can keep float32 from reaching the tolerance
+    for _ in range(50):
+        if not i:
+            break
+
         cos2SigmaM = cos(2 * sigma1 + sigma)
         sinSigma = sin(sigma)
         cosSigma = cos(sigma)
