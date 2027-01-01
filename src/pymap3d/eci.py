@@ -397,23 +397,13 @@ def _apply_rotation(rotation, x, y, z):
     if "numpy" not in sys.modules:
         return matvec3(rotation, (x, y, z))
 
-    x = numpy.atleast_1d(x)
-    y = numpy.atleast_1d(y)
-    z = numpy.atleast_1d(z)
+    x, y, z = (numpy.atleast_1d(numpy.asarray(v, dtype=float)) for v in (x, y, z))
     assert x.shape == y.shape == z.shape, (
         f"shape mismatch: x: {x.shape}  y: {y.shape}  z: {z.shape}"
     )
 
-    vin = numpy.column_stack((x.ravel(), y.ravel(), z.ravel()))
-    vout = numpy.empty((x.size, 3))
-    for i in range(vin.shape[0]):
-        vout[i, :] = matvec3(rotation, tuple(vin[i, :]))
-
-    return (
-        vout[:, 0].reshape(x.shape),
-        vout[:, 1].reshape(y.shape),
-        vout[:, 2].reshape(z.shape),
-    )
+    # matvec3 only adds and multiplies, so it applies elementwise to arrays
+    return matvec3(rotation, (x, y, z))
 
 
 def _apply_state_rotation(

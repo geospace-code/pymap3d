@@ -80,6 +80,23 @@ def test_ecef2eci_astropy():
     assert isinstance(eci[2], float)
 
 
+@pytest.mark.parametrize("func", [pm.eci2ecef, pm.ecef2eci])
+@pytest.mark.parametrize("shape", [(6,), (2, 3)])
+@pytest.mark.parametrize("dtype", ["float64", "int64"])
+def test_position_array_matches_scalar(func, shape, dtype):
+    np = pytest.importorskip("numpy")
+
+    scale = np.linspace(0.9, 1.1, 6).reshape(shape)
+    xyz = [(component * scale).astype(dtype) for component in ECI]
+
+    out = func(*xyz, UTC, force_non_astropy=True)
+
+    assert all(component.shape == shape for component in out)
+    for i in np.ndindex(shape):
+        ref = func(*(float(component[i]) for component in xyz), UTC, force_non_astropy=True)
+        assert [component[i] for component in out] == approx(ref, rel=1e-12)
+
+
 def test_eci2ecef_state():
     state = pm.eci2ecef_state(*ECI_STATE, UTC)
 
