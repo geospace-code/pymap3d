@@ -9,15 +9,8 @@ and gives virtually identical result
 within double precision arithmetic limitations
 """
 
-import sys
-
+from ._astropy import have_astropy
 from ._typing import FloatLike
-
-try:
-    from astropy.coordinates import angular_separation
-except ImportError:
-    pass
-
 from .mathfun import asin, cos, degrees, radians, sqrt
 
 __all__ = ["anglesep", "anglesep_meeus", "haversine"]
@@ -113,7 +106,9 @@ def anglesep(
         lon1 = radians(lon1)
         lat1 = radians(lat1)
 
-    if "astropy" in sys.modules and not force_non_astropy:
+    if not force_non_astropy and have_astropy():
+        from astropy.coordinates import angular_separation
+
         sep_rad = angular_separation(lon0, lat0, lon1, lat1)
     else:
         sep_rad = anglesep_meeus(lon0, lat0, lon1, lat1, deg=False)

@@ -5,18 +5,11 @@ Azimuth / elevation <==> Right ascension, declination
 from __future__ import annotations
 
 from datetime import datetime
-import sys
 
+from ._astropy import have_astropy
 from .vallado import azel2radec as vazel2radec
 from .vallado import radec2azel as vradec2azel
 from ._typing import FloatLike
-
-try:
-    from astropy import units as u
-    from astropy.coordinates import ICRS, AltAz, Angle, EarthLocation, SkyCoord
-    from astropy.time import Time
-except ImportError:
-    pass
 
 __all__ = ["radec2azel", "azel2radec"]
 
@@ -57,7 +50,7 @@ def azel2radec(
          ecliptic declination (degrees)
     """
 
-    if force_non_astropy or "astropy" not in sys.modules:
+    if force_non_astropy or not have_astropy():
         return vazel2radec(
             az_deg, el_deg, lat_deg, lon_deg, time, delta_ut1=delta_ut1
         )
@@ -71,6 +64,10 @@ def azel2radec_astropy(
     """azel2radec using Astropy
     see azel2radec() for description
     """
+    from astropy import units as u
+    from astropy.coordinates import ICRS, AltAz, EarthLocation, SkyCoord
+    from astropy.time import Time
+
     obs = EarthLocation(lat=lat_deg * u.deg, lon=lon_deg * u.deg)
 
     direc = AltAz(
@@ -118,7 +115,7 @@ def radec2azel(
              elevation [degrees above horizon (neglecting aberration)]
     """
 
-    if force_non_astropy or "astropy" not in sys.modules:
+    if force_non_astropy or not have_astropy():
         return vradec2azel(
             ra_deg, dec_deg, lat_deg, lon_deg, time, delta_ut1=delta_ut1
         )
@@ -137,6 +134,10 @@ def radec2azel_astropy(
     rade2azel using Astropy
     see radec2azel() for description
     """
+
+    from astropy import units as u
+    from astropy.coordinates import AltAz, Angle, EarthLocation, SkyCoord
+    from astropy.time import Time
 
     obs = EarthLocation(lat=lat_deg * u.deg, lon=lon_deg * u.deg)
 
