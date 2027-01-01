@@ -19,7 +19,10 @@ if TYPE_CHECKING:
     NDArray = npt.NDArray
 
     DatetimeLike = Union[str, datetime, np.datetime64]
-    FloatLike = Union[float, np.floating]
+    # scalar or N-D array, since most functions accept either
+    FloatLike = Union[
+        float, np.floating, np.integer, npt.NDArray[np.floating], npt.NDArray[np.integer]
+    ]
 
     FloatArray = npt.NDArray[np.floating]
     DatetimeArray = Union[npt.NDArray[np.datetime64], np.datetime64, datetime]

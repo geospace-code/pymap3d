@@ -4,7 +4,7 @@ all assume radians"""
 
 from __future__ import annotations
 
-from ._typing import FloatLike, FloatArray
+from ._typing import FloatLike
 
 from .mathfun import atan2, cos, hypot, sin
 
@@ -85,7 +85,7 @@ def cart2sph(x: FloatLike, y: FloatLike, z: FloatLike) -> tuple:
     return az, el, r
 
 
-def sph2cart(az: FloatArray, el: FloatArray, r: FloatLike) -> tuple:
+def sph2cart(az: FloatLike, el: FloatLike, r: FloatLike) -> tuple:
     """Transform spherical to Cartesian coordinates
 
     Parameters

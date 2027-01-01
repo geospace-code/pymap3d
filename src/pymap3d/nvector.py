@@ -156,7 +156,7 @@ def _default_radius():
     return eqavol()
 
 
-def nvector_distance(n1_1, n1_2, n1_3, n2_1, n2_2, n2_3, radius: float | None = None) -> float:
+def nvector_distance(n1_1, n1_2, n1_3, n2_1, n2_2, n2_3, radius: float | None = None):
     """
     Great-circle distance between two n-vectors.
 
@@ -256,7 +256,7 @@ def nvector_cross_track_distance(
     n2_1, n2_2, n2_3,
     np_1, np_2, np_3,
     radius: float | None = None,
-) -> float:
+):
     """
     Cross-track distance from a point to a great circle path.
 

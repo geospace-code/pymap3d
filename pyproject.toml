@@ -12,7 +12,8 @@ classifiers = ["Development Status :: 5 - Production/Stable",
  "License :: OSI Approved :: BSD License",
  "Operating System :: OS Independent",
  "Programming Language :: Python :: 3",
- "Topic :: Scientific/Engineering :: GIS"
+ "Topic :: Scientific/Engineering :: GIS",
+ "Typing :: Typed"
 ]
 requires-python = ">=3.9"
 dynamic = ["version", "readme"]
@@ -20,6 +21,9 @@ dynamic = ["version", "readme"]
 [tool.setuptools.dynamic]
 readme = {file = ["README.md"], content-type = "text/markdown"}
 version = {attr = "pymap3d.__version__"}
+
+[tool.setuptools.package-data]
+pymap3d = ["py.typed"]
 
 [project.optional-dependencies]
 tests = ["pytest", "mypy"]

@@ -29,8 +29,8 @@ __all__ = ["datetime2sidereal", "juliandate", "greenwichsrt"]
 
 
 def datetime2sidereal(
-    time: datetime,
-    lon_radians: float,
+    time: DatetimeLike,
+    lon_radians: FloatLike,
     force_non_astropy: bool = False,
     *,
     delta_ut1: float = 0.0,
@@ -74,7 +74,7 @@ def datetime2sidereal(
         return datetime2sidereal_vallado(time, lon_radians, delta_ut1=delta_ut1)
 
 
-def datetime2sidereal_astropy(t: datetime, lon_radians: float):
+def datetime2sidereal_astropy(t: DatetimeLike, lon_radians: FloatLike):
     """datetime to sidereal time using astropy
     see datetime2sidereal() for description
     """
@@ -87,7 +87,7 @@ def datetime2sidereal_astropy(t: datetime, lon_radians: float):
 
 
 def datetime2sidereal_vallado(
-    t: datetime, lon_radians: float, *, delta_ut1: float = 0.0
+    t: DatetimeLike, lon_radians: FloatLike, *, delta_ut1: float = 0.0
 ):
     """datetime to sidereal time using Vallado methods
     see datetime2sidereal() for description
