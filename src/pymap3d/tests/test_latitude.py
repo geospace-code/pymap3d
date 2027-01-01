@@ -1,4 +1,4 @@
-from math import inf, radians
+from math import atan2, degrees, hypot, inf, radians
 
 import pymap3d as pm
 import pymap3d.rcurve as rcurve
@@ -168,3 +168,12 @@ def test_numpy_geodetic_parametric():
     pytest.importorskip("numpy")
     assert pm.geodetic2parametric([45, 0]) == approx([44.9037878, 0])
     assert pm.parametric2geodetic([44.9037878, 0]) == approx([45, 0])
+
+
+@pytest.mark.parametrize("alt_m", [0, 10e3, 700e3, 35786e3])
+@pytest.mark.parametrize("geodetic_lat", [-80, -67.5, -22.5, 10, 22.5, 67.5])
+def test_geoc2geod_ecef(geodetic_lat, alt_m):
+    """compare with the exact conversion, at latitudes where sin(4 * lat) is not zero"""
+    x, _, z = pm.geodetic2ecef(geodetic_lat, 0, alt_m)
+
+    assert pm.geoc2geod(degrees(atan2(z, x)), hypot(x, z)) == approx(geodetic_lat, abs=3e-6)

@@ -59,3 +59,15 @@ def test_both_vector():
     a, b = vincenty.vreckon(10, 20, sr, az)
     assert a == approx(lat3)
     assert b == approx(lon3)
+
+
+def test_float32():
+    """must end, although rounding keeps float32 from reaching the tolerance"""
+    np = pytest.importorskip("numpy")
+
+    rng = np.random.default_rng(0)
+    args = [rng.uniform(a, b, 20000) for a, b in ((-80, 80), (-180, 180), (1, 1e7), (0, 360))]
+
+    lat, _ = vincenty.vreckon(*(v.astype(np.float32) for v in args))
+
+    np.testing.assert_allclose(lat, vincenty.vreckon(*args)[0], atol=1e-3)
