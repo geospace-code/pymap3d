@@ -105,6 +105,13 @@ def lookAtSpheroid(
 
     d = (value - a * b * c * sqrt(radical)) / magnitude
 
+    # The observer isn't below the surface, so a negative distance toward Earth is rounding of zero
+    try:
+        d[(d < 0) & (value > 0)] = 0.0
+    except TypeError:
+        if d < 0 and value > 0:
+            d = 0.0
+
     try:
         d[d < 0] = nan
     except TypeError:
